@@ -1,0 +1,51 @@
+name: Deploy static preview
+
+# Copy to .github/workflows only after configuring the staging host.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Upload docs contents over SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PORT: ${{ vars.SFTP_PORT || '22' }}
+          SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SFTP_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$SFTP_USER" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]]
+          [[ "$SFTP_PORT" =~ ^[0-9]{1,5}$ ]]
+          [[ "$SFTP_REMOTE_DIR" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+          [[ "$SFTP_REMOTE_DIR" != "/" && "$SFTP_REMOTE_DIR" != *..* ]]
+          [[ -n "$SFTP_PRIVATE_KEY" && -n "$SFTP_KNOWN_HOSTS" ]]
+          test -f docs/index.html
+          test -z "$(find docs -type l -print -quit)"
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          umask 077
+          printf '%s\n' "$SFTP_PRIVATE_KEY" > "$tmp/key"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$tmp/known_hosts"
+          printf '%s\n' "cd $SFTP_REMOTE_DIR" 'put -r *' > "$tmp/batch"
+          cd docs
+          sftp -b "$tmp/batch" -P "$SFTP_PORT" -i "$tmp/key" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$tmp/known_hosts" "$SFTP_USER@$SFTP_HOST"
