@@ -1,0 +1,7 @@
+---
+# Copy to .cpanel.yml only after replacing the destination.
+# This example overwrites index.html at the specified staging path.
+deployment:
+  tasks:
+    - /bin/mkdir -p /home/REPLACE_USER/public_html/previews/REPLACE_PROJECT
+    - /bin/cp docs/index.html /home/REPLACE_USER/public_html/previews/REPLACE_PROJECT/index.html
