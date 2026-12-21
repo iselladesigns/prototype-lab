@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype Lab | iSella Digital</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111315; --panel:#1b1f22; --ink:#f4f0e8; --muted:#b6b9ba; --accent:#c9fa77; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.55 system-ui,sans-serif; }
+    a { color:inherit; }
+    .wrap { max-width:1100px; margin:auto; padding:clamp(20px,5vw,64px); }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:1px solid #393d40; padding-bottom:20px; }
+    .brand { font-weight:750; letter-spacing:-.05em; font-size:1.4rem; }
+    .tag, .eyebrow { font-size:.75rem; letter-spacing:.16em; text-transform:uppercase; }
+    .tag { color:var(--muted); }
+    .eyebrow { color:var(--accent); font-weight:700; }
+    .hero { padding:clamp(48px,10vw,120px) 0; }
+    h1 { font-size:clamp(3rem,9vw,7rem); line-height:.95; letter-spacing:-.075em; margin:18px 0 24px; max-width:900px; }
+    h2 { font-size:clamp(1.7rem,4vw,3rem); line-height:1.1; letter-spacing:-.045em; margin:0 0 16px; }
+    p { max-width:66ch; }
+    .lead { color:var(--muted); font-size:clamp(1.1rem,2.5vw,1.45rem); }
+    .panel { background:var(--panel); border:1px solid #393d40; border-radius:18px; padding:clamp(22px,4vw,44px); }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; margin:24px 0; }
+    button { border:1px solid #596065; border-radius:999px; background:transparent; color:var(--ink); padding:10px 18px; font:inherit; cursor:pointer; }
+    button[aria-pressed="true"] { background:var(--accent); color:#111; border-color:var(--accent); font-weight:700; }
+    button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+    #stage-description { color:var(--muted); min-height:3em; }
+    footer { margin-top:48px; color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="brand">iSella Digital</span>
+      <span class="tag">Prototype Lab</span>
+    </header>
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Demo environment</p>
+      <h1 id="page-title">From idea to preview.</h1>
+      <p class="lead">A small, self-contained prototype for practicing Git, reviews and publishing.</p>
+    </section>
+    <section class="panel" aria-labelledby="workflow-title">
+      <p class="eyebrow">Interactive example</p>
+      <h2 id="workflow-title">Explore the delivery steps</h2>
+      <div class="controls" aria-label="Delivery step">
+        <button type="button" data-step="build" aria-pressed="true">1. Build</button>
+        <button type="button" data-step="review" aria-pressed="false">2. Review</button>
+        <button type="button" data-step="publish" aria-pressed="false">3. Publish</button>
+      </div>
+      <p id="stage-description" aria-live="polite">Create the prototype on a feature branch and run the checks locally.</p>
+    </section>
+    <footer>Training example · No analytics or external services</footer>
+  </main>
+  <script>
+    const descriptions = {
+      build: "Create the prototype on a feature branch and run the checks locally.",
+      review: "Open a pull request, inspect the diff and confirm the automated checks pass.",
+      publish: "Merge the reviewed change and verify the published URL."
+    };
+    const buttons = document.querySelectorAll("[data-step]");
+    const description = document.getElementById("stage-description");
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        description.textContent = descriptions[button.dataset.step];
+      });
+    }
+  </script>
+</body>
+</html>
