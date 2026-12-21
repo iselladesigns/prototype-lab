@@ -26,3 +26,6 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Run interaction tests
         run: node --test tests/controls.test.cjs
+
+      - name: Run Chromium browser smoke tests
+        run: python3 tests/browser_smoke.py
